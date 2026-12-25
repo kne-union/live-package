@@ -6,7 +6,7 @@ Live 组件包格式解析、校验、打包与运行时渲染核心库
 
 ### 关键词
 
-live, live-package, react, babel, monaco
+live, live-package, react, swc, wasm, monaco
 
 ### 安装
 
@@ -90,6 +90,8 @@ render(<BaseExample />);
 | `preset` / `getPreset` / `getLibs` / `resolveModule` | 函数 | 全局预设注入与动态模块解析 |
 | `JSONEditor` | 对象 | 基于 `@kne/react-code-editor` 的 JSON 字段编辑器 |
 | `mergeComponentProps` | 函数 | 合并组件参数默认值与运行时值 |
+| `ensureSwcReady` | 函数 | 按需加载并初始化 `@swc/wasm-web`（可用 `ensureSwcReady(wasmUrlOrBytes)` 自定义资源地址），多次调用只初始化一次 |
+| `compileJsx` / `compileJsxSync` | 函数 | 基于 SWC 编译 JSX / ES2015+ 代码（classic runtime）；`enableSourceLocate` 时按 source map 向 `React.createElement` 注入 `data-live-line/column/file` |
 
 #### preset 全局配置
 

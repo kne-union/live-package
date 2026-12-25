@@ -1,6 +1,6 @@
 {
   "name": "@kne/live-package",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Live 组件包格式解析、校验、打包与运行时渲染核心库",
   "syntax": {
     "esmodules": true
@@ -51,7 +51,8 @@
     "live",
     "live-package",
     "react",
-    "babel",
+    "swc",
+    "wasm",
     "monaco"
   ],
   "author": "linzp",
@@ -95,7 +96,7 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
-    "@babel/standalone": "^7.28.5",
+    "@jridgewell/trace-mapping": "^0.3.31",
     "@kne/ensure-slash": "^0.1.0",
     "@kne/file-system-view": "^1.0.5",
     "@kne/form-info": "^0.1.36",
@@ -104,6 +105,8 @@
     "@kne/react-intl": "^0.1.16",
     "@kne/responsive-utils": "^0.1.16",
     "@kne/use-ref-callback": "^0.1.2",
+    "@swc/wasm-web": "^1.16.32",
+    "acorn": "^8.15.0",
     "antd": "^6.6.8",
     "classnames": "^2.5.1",
     "dayjs": "^1.11.19",

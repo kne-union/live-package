@@ -23,7 +23,7 @@ export const createSourceFrame = (source, line, column) => {
 
 /** 整理成展示所需的结构，兼容字符串与普通 Error */
 export const describeLiveError = error => {
-  // Babel 的错误也有 details（对象），只有校验错误是数组
+  // 编译错误也可能带 details（对象），只有校验错误是数组
   if (Array.isArray(error?.details)) {
     return { stage: 'validate', file: error.liveFile || 'manifest.json', details: error.details };
   }
@@ -36,8 +36,8 @@ export const describeLiveError = error => {
     stage: error.liveStage || (error.name === 'SyntaxError' ? 'compile' : 'runtime'),
     file: error.liveFile,
     frame: error.liveFrame,
-    // Babel 会在消息前加文件名，未传 filename 时为 unknown
-    summary: firstLine.replace(/^unknown: /, '').replace(error.liveFrame ? /\s*\(\d+:\d+\)$/ : '', ''),
+    // 兼容旧版 Babel 会在消息前加文件名（未传时为 unknown）的情况
+    summary: firstLine.replace(/^unknown: /, '').replace(error.liveFrame ? /\s*\(\d+:\d+\)$/ : '', '').trim(),
     extra: error.liveFrame ? '' : rest.join('\n').replace(/^\n+|\s+$/g, ''),
     stack: error.stack
   };

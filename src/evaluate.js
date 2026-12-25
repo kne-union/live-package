@@ -1,14 +1,18 @@
-import { transform as babelTransform } from '@babel/standalone';
-import createJsxSourceLocatePlugin from './jsxSourceLocatePlugin';
+import { compileJsxSync } from './compile';
 import { createSourceFrame, markLiveError } from './errors';
 
 const run = (source, bindings, receiver, options) => {
   const expression = String(source || '').replace(/;\s*$/, '');
   let code;
   try {
-    // 源码独占若干行，Babel 报错行号减 1 即源文件行号
-    const plugins = options?.enableSourceLocate ? [createJsxSourceLocatePlugin({ lineOffset: 1, file: options.file })] : [];
-    code = babelTransform(`${receiver}(\n${expression}\n);`, { presets: ['es2015', 'react'], plugins }).code;
+    // 源码独占若干行，SWC 报错行号减 1 即源文件行号
+    code = compileJsxSync(`${receiver}(\n${expression}\n);`, {
+      filename: options?.file || `${receiver}.jsx`,
+      file: options?.file,
+      enableSourceLocate: options?.enableSourceLocate,
+      lineOffset: 1,
+      wrapPrefix: `${receiver}(`
+    }).code;
   } catch (error) {
     throw markLiveError(error, {
       stage: 'compile',
