@@ -1,0 +1,24 @@
+{
+  "isFull": false,
+  "list": [
+    {
+      "title": "创建并渲染 .live 包",
+      "description": "用 createEmptyPackage 生成标准 .live 包，展示 manifest 与文件清单，并通过 LivePackageView 按 manifest 渲染",
+      "code": "./base.js",
+      "scope": [
+        {
+          "name": "_LivePackage",
+          "packageName": "@kne/current-lib_live-package",
+          "importStatement": "import * as _LivePackage from \"@kne/live-package\""
+        },
+        {
+          "packageName": "@kne/current-lib_live-package/dist/index.css"
+        },
+        {
+          "name": "antd",
+          "packageName": "antd"
+        }
+      ]
+    }
+  ]
+}
