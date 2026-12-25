@@ -11,7 +11,7 @@ export { mergeComponentProps } from './props';
 export { default as ErrorComponent } from './LiveError';
 export { default as LivePackageWorkspace } from './LivePackageWorkspace';
 export { injectPackageInfo } from './manifestForm';
-export { ensureSwcReady, compileJsx, compileJsxSync } from './compile';
+export { ensureSwcReady, ensureLocateReady, compileJsx, compileJsxSync } from '@kne/runtime-compiler/jsx';
 export { decodeLiveComponentConfig } from './decodeConfig';
 export { default as preset, getPreset, getLibs, resolveModule, globalParams } from './preset';
 export { default as PureGlobal } from './PureGlobal';

@@ -25,10 +25,11 @@ import {
 } from './manifestForm';
 import { propsToRows, rowsToProps, rowsToScope, scopeToRows } from './componentParams';
 import { evaluateEntry, evaluateExpression } from './evaluate';
+import { prepareLivePackage } from './runtime';
 import { bytesToDataUrl, createAssets, rewriteAssetUrls } from './assets';
 import fs from 'fs';
 import path from 'path';
-import { ensureSwcReady } from './compile';
+import { ensureSwcReady, ensureLocateReady } from '@kne/runtime-compiler/jsx';
 
 describe('LivePackage', () => {
   beforeAll(async () => {
@@ -130,7 +131,8 @@ describe('LivePackage', () => {
     expect(css).toContain('#1677ff');
   });
 
-  test('injects source markers when enableSourceLocate is on', () => {
+  test('injects source markers when enableSourceLocate is on', async () => {
+    await ensureLocateReady();
     const node = evaluateEntry('<div>\n  <span />\n</div>', { React, props: {} }, { enableSourceLocate: true, file: 'src/index.jsx' });
     expect(node.props['data-live-file']).toBe('src/index.jsx');
     expect(node.props['data-live-line']).toBe('1');
@@ -138,6 +140,34 @@ describe('LivePackage', () => {
     expect(child.props['data-live-line']).toBe('2');
     const plain = evaluateEntry('<div />', { React, props: {} });
     expect(plain.props['data-live-line']).toBeUndefined();
+  });
+
+  test('does not load locate dependencies when enableSourceLocate is off', async () => {
+    const jsxModule = require('@kne/runtime-compiler/jsx');
+    const locateSpy = jest.spyOn(jsxModule, 'ensureLocateReady');
+    try {
+      const pkg = createEmptyPackage();
+      pkg.files[pkg.manifest.entry] = '<div>\n  <span>{props.title}</span>\n</div>';
+      const { layer } = await prepareLivePackage(pkg);
+      const node = layer.renderRoot({ title: 'Hi' });
+      expect(node.type).toBe('div');
+      expect(node.props['data-live-line']).toBeUndefined();
+      expect(locateSpy).not.toHaveBeenCalled();
+    } finally {
+      locateSpy.mockRestore();
+    }
+  });
+
+  test('prepares live package with source locate markers end to end', async () => {
+    const pkg = createEmptyPackage();
+    pkg.files[pkg.manifest.entry] = '<div>\n  <span>{props.title}</span>\n</div>';
+    const { layer } = await prepareLivePackage(pkg, { enableSourceLocate: true });
+    const node = layer.renderRoot({ title: 'Hi' });
+    expect(node.props['data-live-file']).toBe(pkg.manifest.entry);
+    expect(node.props['data-live-line']).toBe('1');
+    const child = [].concat(node.props.children).find(item => item?.props);
+    expect(child.props['data-live-line']).toBe('2');
+    expect(child.props['data-live-file']).toBe(pkg.manifest.entry);
   });
 
   test('evaluates object literal dependencies', () => {

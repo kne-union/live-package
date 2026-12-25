@@ -5,7 +5,7 @@ import { LIVE_MAX_DEPTH, PURE_GLOBAL_TOKEN } from './constants';
 import { normalizeComponentDefinition } from './defaults';
 import { markLiveError } from './errors';
 import { evaluateEntry, evaluateExpression } from './evaluate';
-import { ensureSwcReady } from './compile';
+import { ensureSwcReady, ensureLocateReady } from '@kne/runtime-compiler/jsx';
 import { mergeComponentProps } from './props';
 import { compileComponentStyles } from './styles';
 import { createAssets } from './assets';
@@ -120,7 +120,7 @@ const loadScopeModules = async (definition, remotes) => {
 };
 
 export const loadComponentLayer = async (definitionInput, context) => {
-  await ensureSwcReady();
+  await Promise.all([ensureSwcReady(), context.enableSourceLocate ? ensureLocateReady() : null]);
   const definition = normalizeComponentDefinition(definitionInput);
   if (context.depth > LIVE_MAX_DEPTH) {
     throw new Error(`嵌套深度超过 ${LIVE_MAX_DEPTH}`);
