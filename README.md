@@ -8,7 +8,7 @@ Live 组件包格式解析、校验、打包与运行时渲染核心库
 
 ### 关键词
 
-live, live-package, react, babel, monaco
+live, live-package, react, swc, wasm, monaco
 
 ### 安装
 
@@ -35,6 +35,7 @@ npm i --save @kne/live-package
 - 内置 `PureGlobal`、`FormInfo`、`useFormModal` 等本地实现，对应原来的 `components-core:*` 远程模块
 - 通过 `preset({ libs, remotes, loadModule })` 全局注入工具库与动态模块加载器
 - `useFormModal` 与 `form-creator` 一样声明式使用 `@kne/form-info` 的 `FormModal`，并支持 `renderModal` 自定义弹窗外壳
+- JSX/ES2015+ 运行时编译使用 `@swc/wasm-web`（替代 `@babel/standalone`），按需加载 wasm；`sass` 与 `@swc/wasm-web` 均集中在 `@kne/live-package` 的 dependencies 中按需动态加载
 
 
 ### 示例
@@ -92,6 +93,8 @@ render(<BaseExample />);
 | `preset` / `getPreset` / `getLibs` / `resolveModule` | 函数 | 全局预设注入与动态模块解析 |
 | `JSONEditor` | 对象 | 基于 `@kne/react-code-editor` 的 JSON 字段编辑器 |
 | `mergeComponentProps` | 函数 | 合并组件参数默认值与运行时值 |
+| `ensureSwcReady` | 函数 | 按需加载并初始化 `@swc/wasm-web`（可用 `ensureSwcReady(wasmUrlOrBytes)` 自定义资源地址），多次调用只初始化一次 |
+| `compileJsx` / `compileJsxSync` | 函数 | 基于 SWC 编译 JSX / ES2015+ 代码（classic runtime）；`enableSourceLocate` 时按 source map 向 `React.createElement` 注入 `data-live-line/column/file` |
 
 #### preset 全局配置
 
