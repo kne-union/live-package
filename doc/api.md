@@ -13,7 +13,7 @@
 | `LivePackageView` | 组件 | 按 manifest 渲染 `.live` 包 |
 | `LivePackageWorkspace` | 组件 | `.live` 包编辑工作台，支持 `renderModal` 自定义表单弹窗外壳 |
 | `useFormModal` | Hook | 声明式表单弹窗，复用 `@kne/form-info` 的 `FormModal`，支持 `renderModal` |
-| `FormInfo` | 对象 | 基于 `@kne/form-info` 补齐 `Form` / `List` / `fields` / `FormModal` / `useFormModal` |
+| `FormInfo` | 对象 | 基于 `@kne/form-info` 补齐 `Form` / `List` / `TableList` / `MultiField` / `FormSteps` / `FormModal` / `fields` / `SubmitButton` / `CancelButton` / `ResetButton` / `useFormModal` 到默认导出 |
 | `PureGlobal` | 组件 | 本地轻量全局容器（`Antd ConfigProvider` + `@kne/global-context`），替代 `components-core:Global@PureGlobal` |
 | `preset` / `getPreset` / `getLibs` / `resolveModule` | 函数 | 全局预设注入与动态模块解析 |
 | `JSONEditor` | 对象 | 基于 `@kne/react-code-editor` 的 JSON 字段编辑器 |
