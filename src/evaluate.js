@@ -1,4 +1,4 @@
-import { compileJsxSync } from './compile';
+import { compileJsxSync } from '@kne/runtime-compiler/jsx';
 import { createSourceFrame, markLiveError } from './errors';
 
 const run = (source, bindings, receiver, options) => {

@@ -33,6 +33,8 @@ npm i --save @kne/live-package
 - 内置 `PureGlobal`、`FormInfo`、`useFormModal` 等本地实现，对应原来的 `components-core:*` 远程模块
 - 通过 `preset({ libs, remotes, loadModule })` 全局注入工具库与动态模块加载器
 - `useFormModal` 与 `form-creator` 一样声明式使用 `@kne/form-info` 的 `FormModal`，并支持 `renderModal` 自定义弹窗外壳
+- 运行时编译内核委托 `@kne/runtime-compiler`：JSX 由 `@swc/wasm-web` 编译（替代 `@babel/standalone`），SCSS 由 `sass` 编译，编译器依赖均按需动态加载，不再由本包直接声明
+- 编译内核与 `@kne/runtime-compiler` 保持联动（其导出 API 子路径 `/jsx`、`/scss` 及 `ensureSwcReady` / `ensureLocateReady` 前置约定由该包定义），升级本包或下游 `live-component-view` / `live-component-editor` 时需确认 `@kne/runtime-compiler` 版本对应关系
 
 
 ### 示例
@@ -90,8 +92,9 @@ render(<BaseExample />);
 | `preset` / `getPreset` / `getLibs` / `resolveModule` | 函数 | 全局预设注入与动态模块解析 |
 | `JSONEditor` | 对象 | 基于 `@kne/react-code-editor` 的 JSON 字段编辑器 |
 | `mergeComponentProps` | 函数 | 合并组件参数默认值与运行时值 |
-| `ensureSwcReady` | 函数 | 按需加载并初始化 `@swc/wasm-web`（可用 `ensureSwcReady(wasmUrlOrBytes)` 自定义资源地址），多次调用只初始化一次 |
-| `compileJsx` / `compileJsxSync` | 函数 | 基于 SWC 编译 JSX / ES2015+ 代码（classic runtime）；`enableSourceLocate` 时按 source map 向 `React.createElement` 注入 `data-live-line/column/file` |
+| `ensureSwcReady` | 函数 | 透传 `@kne/runtime-compiler/jsx`：按需加载并初始化 `@swc/wasm-web`（可用 `ensureSwcReady(wasmUrlOrBytes)` 自定义资源地址），多次调用只初始化一次 |
+| `ensureLocateReady` | 函数 | 透传 `@kne/runtime-compiler/jsx`：按需加载源码定位依赖（`acorn`、`@jridgewell/trace-mapping`），只初始化一次；启用 `enableSourceLocate` 时加载阶段会自动调用，直接调用同步 `compileJsxSync` 时需自行先 `await` |
+| `compileJsx` / `compileJsxSync` | 函数 | 透传 `@kne/runtime-compiler/jsx`：编译 JSX / ES2022+ 代码（classic runtime）；`enableSourceLocate` 时按 source map 向 `React.createElement` 注入 `data-live-line/column/file`；`sourceMaps` 默认与 `enableSourceLocate` 一致（不启用定位时不生成 map）；`compileJsx` 自动完成前置就绪，`compileJsxSync` 须先 `await ensureSwcReady()`（启用定位时还须 `await ensureLocateReady()`） |
 
 #### preset 全局配置
 

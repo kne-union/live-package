@@ -1,3 +1,4 @@
+import { compileScss } from '@kne/runtime-compiler/scss';
 import { createSourceFrame, markLiveError } from './errors';
 import { resolveRelativePath, withStyleExtension } from './path';
 import { isDataUrl, rewriteAssetUrls } from './assets';
@@ -54,12 +55,8 @@ export const compileComponentStyles = async (definition, files) => {
         continue;
       }
 
-      const sassModule = await import('sass');
-      const compileString = sassModule.compileString || sassModule.default?.compileString;
-      if (typeof compileString !== 'function') {
-        throw new Error('当前环境无法编译 SCSS');
-      }
-      const result = compileString(rewriteAssetUrls(source, stylePath, files), {
+      const css = await compileScss(rewriteAssetUrls(source, stylePath, files), {
+        filename: stylePath,
         syntax: 'scss',
         url: new URL(`file:///${stylePath}`),
         importers: [
@@ -86,10 +83,11 @@ export const compileComponentStyles = async (definition, files) => {
           }
         ]
       });
-      cssList.push(rewriteAssetUrls(result.css, stylePath, files));
+      cssList.push(rewriteAssetUrls(css, stylePath, files));
     } catch (error) {
+      // normalizeSassError 已把 span.url / filename 整理并解码为 error.file，优先使用它定位源文件
       const span = error.span;
-      const file = span?.url ? span.url.pathname.replace(/^\//, '') : stylePath;
+      const file = error.file || stylePath;
       throw markLiveError(error, { stage: 'style', file, frame: span && createSourceFrame(files[file], span.start.line + 1, span.start.column) });
     }
   }
