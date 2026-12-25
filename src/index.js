@@ -11,7 +11,7 @@ export { mergeComponentProps } from './props';
 export { default as ErrorComponent } from './LiveError';
 export { default as LivePackageWorkspace } from './LivePackageWorkspace';
 export { injectPackageInfo } from './manifestForm';
-export { default as createJsxSourceLocatePlugin } from './jsxSourceLocatePlugin';
+export { ensureSwcReady, compileJsx, compileJsxSync } from './compile';
 export { decodeLiveComponentConfig } from './decodeConfig';
 export { default as preset, getPreset, getLibs, resolveModule, globalParams } from './preset';
 export { default as PureGlobal } from './PureGlobal';

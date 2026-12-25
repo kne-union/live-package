@@ -15,3 +15,4 @@ npm i --save @kne/live-package
 - 内置 `PureGlobal`、`FormInfo`、`useFormModal` 等本地实现，对应原来的 `components-core:*` 远程模块
 - 通过 `preset({ libs, remotes, loadModule })` 全局注入工具库与动态模块加载器
 - `useFormModal` 与 `form-creator` 一样声明式使用 `@kne/form-info` 的 `FormModal`，并支持 `renderModal` 自定义弹窗外壳
+- JSX/ES2015+ 运行时编译使用 `@swc/wasm-web`（替代 `@babel/standalone`），按需加载 wasm；`sass` 与 `@swc/wasm-web` 均集中在 `@kne/live-package` 的 dependencies 中按需动态加载
