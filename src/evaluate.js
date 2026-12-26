@@ -11,7 +11,10 @@ const run = (source, bindings, receiver, options) => {
       file: options?.file,
       enableSourceLocate: options?.enableSourceLocate,
       lineOffset: 1,
-      wrapPrefix: `${receiver}(`
+      wrapPrefix: `${receiver}(`,
+      // 降到 es2016 让 async 编译为使用 Promise 标识符的 generator 辅助函数，
+      // 从而命中运行时注入的 SafePromise（可归属原始值拒绝）；es2022 会保留原生 async，原始值拒绝无栈无法隔离
+      target: 'es2016'
     }).code;
   } catch (error) {
     throw markLiveError(error, {
@@ -20,9 +23,11 @@ const run = (source, bindings, receiver, options) => {
     });
   }
   const keys = Object.keys(bindings);
+  // 追加 sourceURL 标记：异步回调/未捕获错误的堆栈与 ErrorEvent.filename 都能归属到当前预览实例
+  const runnableCode = options?.marker ? `${code}\n//# sourceURL=${options.marker}` : code;
   let result;
   // eslint-disable-next-line no-new-func
-  const runner = new Function(receiver, ...keys, code);
+  const runner = new Function(receiver, ...keys, runnableCode);
   runner(
     value => {
       result = value;
