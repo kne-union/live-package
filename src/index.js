@@ -20,3 +20,16 @@ export { default as JSONEditor } from './jsonEditor';
 export { createRowId, getEmptyDefaultValue } from './paramRows';
 export { PropsEditor, ScopeEditor, validatePropsRows, validateScopeRows } from './ParamsEditor';
 export { default as ReferencePanel } from './ReferencePanel';
+export {
+  ErrorBoundary,
+  MinimalError,
+  createPreviewMarker,
+  createSafeAsyncBindings,
+  createSafePromise,
+  createSafeReact,
+  ensurePreviewErrorTrap,
+  getErrorText,
+  normalizeError,
+  registerPreviewErrorHandler,
+  usePreviewErrorTrap
+} from './errorContainment';

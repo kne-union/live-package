@@ -1,6 +1,6 @@
 {
   "name": "@kne/live-package",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Live 组件包格式解析、校验、打包与运行时渲染核心库",
   "syntax": {
     "esmodules": true

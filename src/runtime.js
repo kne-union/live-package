@@ -10,6 +10,7 @@ import { mergeComponentProps } from './props';
 import { compileComponentStyles } from './styles';
 import { createAssets } from './assets';
 import { validateLivePackage } from './validate';
+import { createSafeAsyncBindings, createSafePromise, createSafeReact } from './errorContainment';
 
 const remoteModuleCache = new Map();
 const libScriptCache = new Map();
@@ -84,7 +85,7 @@ const resolveLibs = async (definition, hostLibs) => {
   return resolved;
 };
 
-const createBindings = ({ props, libs, scopeModules, dependencies, components, definition, assets }) => {
+const createBindings = ({ props, libs, scopeModules, dependencies, components, definition, assets, safeBindings }) => {
   const bindings = {
     React,
     Antd,
@@ -106,6 +107,8 @@ const createBindings = ({ props, libs, scopeModules, dependencies, components, d
   Object.keys(components).forEach(name => {
     bindings[name] = components[name];
   });
+  // 安全代理/包装放在最后：即使清单/工具库同名也以隔离版本为准
+  Object.assign(bindings, safeBindings);
   return bindings;
 };
 
@@ -131,6 +134,13 @@ export const loadComponentLayer = async (definitionInput, context) => {
   const libs = await resolveLibs(definition, context.hostLibs);
   const assets = context.assets || createAssets(context.files);
   const dependencies = {};
+  const marker = context.marker;
+  const safeBindings = Object.assign(
+    {},
+    { React: createSafeReact(React, context.onError) },
+    marker ? { Promise: createSafePromise(marker) } : {},
+    createSafeAsyncBindings(context.onError)
+  );
   const baseBindings = createBindings({
     props: {},
     libs,
@@ -138,7 +148,8 @@ export const loadComponentLayer = async (definitionInput, context) => {
     dependencies: {},
     components: {},
     definition,
-    assets
+    assets,
+    safeBindings
   });
 
   Object.keys(definition.dependencies || {}).forEach(name => {
@@ -146,7 +157,8 @@ export const loadComponentLayer = async (definitionInput, context) => {
     try {
       dependencies[name] = evaluateExpression(context.files[file], baseBindings, {
         enableSourceLocate: context.enableSourceLocate,
-        file
+        file,
+        marker
       });
     } catch (error) {
       throw markLiveError(error, { stage: 'runtime', file });
@@ -162,7 +174,9 @@ export const loadComponentLayer = async (definitionInput, context) => {
       hostLibs: context.hostLibs,
       assets,
       depth: context.depth + 1,
-      enableSourceLocate: context.enableSourceLocate
+      enableSourceLocate: context.enableSourceLocate,
+      marker,
+      onError: context.onError
     });
     components[name] = childLayer.createComponent();
     nestedCss += `${childLayer.cssText || ''}\n`;
@@ -178,12 +192,14 @@ export const loadComponentLayer = async (definitionInput, context) => {
       dependencies,
       components,
       definition,
-      assets
+      assets,
+      safeBindings
     });
     try {
       return evaluateEntry(context.files[definition.entry], bindings, {
         enableSourceLocate: context.enableSourceLocate,
-        file: definition.entry
+        file: definition.entry,
+        marker
       });
     } catch (error) {
       throw markLiveError(error, { stage: 'runtime', file: definition.entry });
@@ -203,7 +219,11 @@ export const loadComponentLayer = async (definitionInput, context) => {
       return Child;
     },
     renderRoot(incomingProps) {
-      return renderEntry(mergeComponentProps(definition.props, incomingProps));
+      try {
+        return renderEntry(mergeComponentProps(definition.props, incomingProps));
+      } catch (error) {
+        throw markLiveError(error, { stage: 'runtime', file: definition.entry });
+      }
     }
   };
 };
@@ -222,7 +242,9 @@ export const prepareLivePackage = async (pkg, options = {}) => {
     remotes,
     hostLibs: options.libs || {},
     depth: 0,
-    enableSourceLocate: !!options.enableSourceLocate
+    enableSourceLocate: !!options.enableSourceLocate,
+    marker: options.marker,
+    onError: options.onError
   });
 
   return {
