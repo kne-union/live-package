@@ -1,6 +1,6 @@
 {
   "name": "@kne/live-package",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Live 组件包格式解析、校验、打包与运行时渲染核心库",
   "syntax": {
     "esmodules": true
@@ -27,7 +27,8 @@
     "test:unit": "cross-env CI=1 react-scripts test --env=jsdom",
     "test:watch": "react-scripts test --env=jsdom",
     "prettier": "prettier --config .prettierrc --write '{src/**/*,index,prompts}.{js,jsx,ts,tsx,json,css,scss}'",
-    "lint-staged": "npx lint-staged"
+    "lint-staged": "npx lint-staged",
+    "test:sandbox": "node example/node_modules/.bin/jest --config scripts/jest.config.js"
   },
   "husky": {
     "hooks": {

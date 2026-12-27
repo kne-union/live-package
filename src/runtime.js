@@ -35,10 +35,7 @@ const mergeRemotes = packageRemotes => {
 const loadRemoteModule = async (token, remotes) => {
   const cacheKey = `${token}::${JSON.stringify(remotes[token.split(':')[0]] || {})}`;
   if (!remoteModuleCache.has(cacheKey)) {
-    remoteModuleCache.set(
-      cacheKey,
-      resolveModule(token, { remotes })
-    );
+    remoteModuleCache.set(cacheKey, resolveModule(token, { remotes }));
   }
   return remoteModuleCache.get(cacheKey);
 };
@@ -46,6 +43,9 @@ const loadRemoteModule = async (token, remotes) => {
 const loadLibFromUrl = lib => {
   if (!lib?.url) {
     return Promise.resolve(undefined);
+  }
+  if (getPreset().sandboxMode) {
+    return Promise.reject(new Error(`沙箱模式禁止加载外部脚本: ${lib.name}`));
   }
   if (!libScriptCache.has(lib.url)) {
     libScriptCache.set(
@@ -135,12 +135,7 @@ export const loadComponentLayer = async (definitionInput, context) => {
   const assets = context.assets || createAssets(context.files);
   const dependencies = {};
   const marker = context.marker;
-  const safeBindings = Object.assign(
-    {},
-    { React: createSafeReact(React, context.onError) },
-    marker ? { Promise: createSafePromise(marker) } : {},
-    createSafeAsyncBindings(context.onError)
-  );
+  const safeBindings = Object.assign({}, { React: createSafeReact(React, context.onError) }, marker ? { Promise: createSafePromise(marker) } : {}, createSafeAsyncBindings(context.onError));
   const baseBindings = createBindings({
     props: {},
     libs,

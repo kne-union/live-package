@@ -7,7 +7,24 @@ import FormInfo from './formInfo';
 export const globalParams = {
   libs: { lodash, dayjs },
   remotes: {},
-  loadModule: null
+  loadModule: null,
+  // 沙箱模式：禁止包清单注入外部脚本与远程模块
+  sandboxMode: false,
+  sandbox: {
+    // 沙箱运行时 IIFE 脚本地址（同源静态资源）
+    runtimeUrl: '/live-component-sandbox.js',
+    // 可选：宿主预取 SWC wasm 字节并通过 postMessage 传给沙箱，规避不透明源的 CORS 限制；
+    // 留空时自动按 runtimeUrl 同目录推导 .wasm
+    swcWasmUrl: '',
+    timeout: 8000,
+    // 可选：使用独立托管的 sandbox.html 替代默认 srcdoc
+    src: '',
+    // 沙箱 CSP img-src 允许的外链图片域名白名单（包内资源已转为 data: URL）
+    allowedImageOrigins: [],
+    // 预热 iframe 池：number 或 { size } 指定数量，false 关闭；预热文档仅由运行时预热，组件仍独占独立 iframe
+    pool: { size: 1 },
+    csp: {}
+  }
 };
 
 const builtinModules = {
@@ -24,6 +41,9 @@ export const getPreset = () => globalParams;
 export const resolveModule = async (token, options = {}) => {
   if (Object.prototype.hasOwnProperty.call(builtinModules, token)) {
     return builtinModules[token];
+  }
+  if (globalParams.sandboxMode) {
+    throw new Error(`沙箱模式禁止加载外部模块: ${token}`);
   }
   const loader = globalParams.loadModule || options.loadModule;
   if (typeof loader === 'function') {
@@ -51,6 +71,14 @@ const preset = newOptions => {
   }
   if (typeof newOptions.loadModule === 'function') {
     globalParams.loadModule = newOptions.loadModule;
+  }
+  if (typeof newOptions.sandboxMode === 'boolean') {
+    globalParams.sandboxMode = newOptions.sandboxMode;
+  }
+  if (newOptions.sandbox && typeof newOptions.sandbox === 'object') {
+    globalParams.sandbox = Object.assign({}, globalParams.sandbox, newOptions.sandbox, {
+      csp: Object.assign({}, globalParams.sandbox.csp, newOptions.sandbox.csp)
+    });
   }
   return globalParams;
 };

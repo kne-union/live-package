@@ -1,4 +1,5 @@
 import { bytesToDataUrl, dataUrlToBytes, isBinaryAssetPath, isDataUrl, isUtf8Bytes, mimeOf } from './assets';
+import { LIVE_MAX_COMPRESSION_RATIO, LIVE_MAX_UNPACKED_BYTES, LIVE_MAX_ZIP_ENTRIES } from './constants';
 
 const encodeUtf8 = value => {
   if (typeof TextEncoder !== 'undefined') {
@@ -85,10 +86,35 @@ export const isZipBytes = input => {
   return bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b;
 };
 
-const inflateRaw = async bytes => {
+const inflateRaw = async (bytes, maxBytes) => {
   if (typeof DecompressionStream === 'function') {
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    const reader = stream.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) {
+          break;
+        }
+        total += value.length;
+        if (total > maxBytes) {
+          await reader.cancel();
+          throw new Error(`ZIP 解压总大小超过上限 ${LIVE_MAX_UNPACKED_BYTES} 字节`);
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    chunks.forEach(chunk => {
+      out.set(chunk, offset);
+      offset += chunk.length;
+    });
+    return out;
   }
   throw new Error('当前环境不支持解压 ZIP');
 };
@@ -108,21 +134,7 @@ export const packLiveZip = files => {
   let offset = 0;
 
   entries.forEach(entry => {
-    const local = concatBytes([
-      u32(0x04034b50),
-      u16(20),
-      u16(0),
-      u16(0),
-      u16(0),
-      u16(0),
-      u32(entry.crc),
-      u32(entry.data.length),
-      u32(entry.data.length),
-      u16(entry.nameBytes.length),
-      u16(0),
-      entry.nameBytes,
-      entry.data
-    ]);
+    const local = concatBytes([u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0), u32(entry.crc), u32(entry.data.length), u32(entry.data.length), u16(entry.nameBytes.length), u16(0), entry.nameBytes, entry.data]);
     locals.push(local);
     centrals.push(
       concatBytes([
@@ -173,7 +185,11 @@ export const unpackLiveZip = async input => {
   }
 
   const count = readU16(view, eocd + 10);
+  if (count > LIVE_MAX_ZIP_ENTRIES) {
+    throw new Error(`ZIP 文件数量超过上限 ${LIVE_MAX_ZIP_ENTRIES}`);
+  }
   let cursor = readU32(view, eocd + 16);
+  let totalUnpacked = 0;
   const files = {};
 
   for (let i = 0; i < count; i += 1) {
@@ -182,6 +198,7 @@ export const unpackLiveZip = async input => {
     }
     const method = readU16(view, cursor + 10);
     const compressedSize = readU32(view, cursor + 20);
+    const unpackedSize = readU32(view, cursor + 24);
     const nameLength = readU16(view, cursor + 28);
     const extraLength = readU16(view, cursor + 30);
     const commentLength = readU16(view, cursor + 32);
@@ -192,18 +209,32 @@ export const unpackLiveZip = async input => {
     if (!name || name.endsWith('/')) {
       continue;
     }
-    if (readU32(view, localOffset) !== 0x04034b50) {
+    if (localOffset + 30 > bytes.length || readU32(view, localOffset) !== 0x04034b50) {
       throw new Error(`ZIP 本地头损坏: ${name}`);
     }
     const localNameLength = readU16(view, localOffset + 26);
     const localExtraLength = readU16(view, localOffset + 28);
     const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    if (dataStart + compressedSize > bytes.length) {
+      throw new Error(`ZIP 数据越界: ${name}`);
+    }
+    // 中央目录声明仅作快速预检，真实总量以实际解压字节累加为准
+    if (unpackedSize > LIVE_MAX_UNPACKED_BYTES - totalUnpacked) {
+      throw new Error(`ZIP 解压总大小超过上限 ${LIVE_MAX_UNPACKED_BYTES} 字节`);
+    }
+    if (method === 8 && compressedSize > 0 && unpackedSize / compressedSize > LIVE_MAX_COMPRESSION_RATIO) {
+      throw new Error(`ZIP 压缩比超过上限 ${LIVE_MAX_COMPRESSION_RATIO}: ${name}`);
+    }
     const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
     let data = compressed;
     if (method === 8) {
-      data = await inflateRaw(compressed);
+      data = await inflateRaw(compressed, LIVE_MAX_UNPACKED_BYTES - totalUnpacked);
     } else if (method !== 0) {
       throw new Error(`不支持的 ZIP 压缩方式: ${method}`);
+    }
+    totalUnpacked += data.length;
+    if (totalUnpacked > LIVE_MAX_UNPACKED_BYTES) {
+      throw new Error(`ZIP 解压总大小超过上限 ${LIVE_MAX_UNPACKED_BYTES} 字节`);
     }
     const path = name.replace(/\\/g, '/');
     files[path] = isBinaryAssetPath(path) || !isUtf8Bytes(data) ? bytesToDataUrl(data, mimeOf(path)) : decodeUtf8(data);
