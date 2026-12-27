@@ -2,6 +2,9 @@ export const LIVE_SPEC_VERSION = '1.0.0';
 export const LIVE_MIME = 'application/vnd.kne.live+zip';
 export const LIVE_STORAGE_PREFIX = 'LIVEPKG1:';
 export const LIVE_MAX_DEPTH = 8;
+export const LIVE_MAX_ZIP_ENTRIES = 200;
+export const LIVE_MAX_UNPACKED_BYTES = 10 * 1024 * 1024;
+export const LIVE_MAX_COMPRESSION_RATIO = 100;
 export const LIVE_BUILTINS = ['React', 'Antd', 'props', 'render', 'PureGlobal', 'assets'];
 export const PURE_GLOBAL_TOKEN = 'components-core:Global@PureGlobal';
 

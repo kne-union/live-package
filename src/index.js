@@ -11,6 +11,8 @@ export { mergeComponentProps } from './props';
 export { default as ErrorComponent } from './LiveError';
 export { default as LivePackageWorkspace } from './LivePackageWorkspace';
 export { injectPackageInfo } from './manifestForm';
+export { ensureFormInfoFormWrapper } from './formWrapper';
+export { SANDBOX_CHANNEL, SANDBOX_MESSAGE_TYPES, createSandboxMessage, isSandboxMessage, buildSandboxDocument, resolveSandboxCsp, resolveSandboxScriptUrl } from './sandboxProtocol';
 export { ensureSwcReady, ensureLocateReady, compileJsx, compileJsxSync } from '@kne/runtime-compiler/jsx';
 export { decodeLiveComponentConfig } from './decodeConfig';
 export { default as preset, getPreset, getLibs, resolveModule, globalParams } from './preset';
