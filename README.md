@@ -85,8 +85,10 @@ render(<BaseExample />);
 | `packageFromLegacyConfig` | 函数 | 将旧版 PlantUML 配置转换为 `.live` 包 |
 | `prepareLivePackage` | 函数 | 预解析并校验运行时所需模块与样式 |
 | `LivePackageView` | 组件 | 按 manifest 渲染 `.live` 包 |
-| `LivePackageWorkspace` | 组件 | `.live` 包编辑工作台，支持 `renderModal` 自定义表单弹窗外壳 |
+| `LivePackageWorkspace` | 组件 | `.live` 包编辑工作台，支持 `renderModal` 自定义表单弹窗与确认弹窗外壳 |
 | `useFormModal` | Hook | 声明式表单弹窗，复用 `@kne/form-info` 的 `FormModal`，支持 `renderModal` |
+| `LiveModal` | 组件 | 普通弹窗，传入 `renderModal` 时交给宿主渲染，否则使用 antd `Modal` |
+| `useLiveConfirm` | Hook | `useLiveConfirm(renderModal)` 返回 `{ confirm, holder }`，传入 `renderModal` 时以声明式弹窗交给宿主渲染，否则使用 antd `App.modal.confirm` |
 | `FormInfo` | 对象 | 基于 `@kne/form-info` 补齐 `Form` / `List` / `TableList` / `MultiField` / `FormSteps` / `FormModal` / `fields` / `SubmitButton` / `CancelButton` / `ResetButton` / `useFormModal` 到默认导出 |
 | `PureGlobal` | 组件 | 本地轻量全局容器（`Antd ConfigProvider` + `@kne/global-context`），替代 `components-core:Global@PureGlobal` |
 | `preset` / `getPreset` / `getLibs` / `resolveModule` | 函数 | 全局预设注入与动态模块解析 |
@@ -107,15 +109,8 @@ preset({
   // 注入 remotes 供 .live 包清单校验
   remotes: {},
   // 动态 scope 模块加载器；内置 PureGlobal 与 FormInfo 无需配置
-  loadModule: async token => moduleMap[token]
+  loadModule: async token => moduleMap[token],
+  // 可选：列出的内置模块 token 改由 loadModule 加载（沙箱模式下仍使用内置实现）
+  externalModules: ['components-core:FormInfo', 'components-core:Global@PureGlobal']
 });
 ```
-
-
-<!--START_SECTION:DOC_MD-->
-
-| 组件 | 简介 |
-|------|------|
-| [LivePackage](docs/LivePackage.md) | ### 描述 Live 组件包（`.live`）的解析、校验、打包与运行时渲染核心库，不依赖远程组件。提供包格式常量、清单与源码解析、ZIP 编解码、运行时样式与模块解析，以及 `preset` 全局注入机制。 ### 安装… |
-
-<!--END_SECTION:DOC_MD-->
