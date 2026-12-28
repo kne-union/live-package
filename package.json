@@ -1,6 +1,6 @@
 {
   "name": "@kne/live-package",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Live 组件包格式解析、校验、打包与运行时渲染核心库",
   "syntax": {
     "esmodules": true
@@ -104,7 +104,7 @@
     "@kne/react-code-editor": "^0.1.2",
     "@kne/react-intl": "^0.1.16",
     "@kne/responsive-utils": "^0.1.16",
-    "@kne/runtime-compiler": "^0.1.1",
+    "@kne/runtime-compiler": "^0.1.2",
     "@kne/use-ref-callback": "^0.1.2",
     "antd": "^6.6.8",
     "classnames": "^2.5.1",
