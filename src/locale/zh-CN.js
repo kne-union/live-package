@@ -54,6 +54,7 @@ const localeMessages = {
   MsgLocateNoSource: '此处无法对应到源码',
   SelectParent: '选中上级',
   SelectInEditor: '选中代码',
+  ClearSelection: '取消选择',
   MsgNoParentSelection: '已到达最外层，没有上级组件',
   LiveFilePath: '文件路径',
   LiveFileName: '文件名',
