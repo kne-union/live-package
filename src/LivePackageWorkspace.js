@@ -309,6 +309,13 @@ const LivePackageWorkspace = ({ pkg, packageInfo, libs, onChange, mod = 'mix', o
     revealSource(selectedSource.line, selectedSource.column);
   });
 
+  const handleClearSelection = useRefCallback(event => {
+    event?.stopPropagation?.();
+    event?.preventDefault?.();
+    clearLocateOverlays();
+    setSelectedSource(null);
+  });
+
   const handleCodeEditorMount = useRefCallback(({ editor }) => {
     cursorDisposableRef.current?.dispose?.();
     const pending = pendingLocateRef.current;
@@ -741,6 +748,15 @@ const LivePackageWorkspace = ({ pkg, packageInfo, libs, onChange, mod = 'mix', o
                       icon={<SelectOutlined />}
                       aria-label={formatMessage({ id: 'SelectInEditor' })}
                       onClick={handleSelectInEditor}
+                    />
+                  </Tooltip>
+                  <Tooltip title={formatMessage({ id: 'ClearSelection' })}>
+                    <Button
+                      type="primary"
+                      size="small"
+                      icon={<CloseOutlined />}
+                      aria-label={formatMessage({ id: 'ClearSelection' })}
+                      onClick={handleClearSelection}
                     />
                   </Tooltip>
                 </Space.Compact>

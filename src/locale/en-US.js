@@ -54,6 +54,7 @@ const localeMessages = {
   MsgLocateNoSource: 'Cannot map this area to source code',
   SelectParent: 'Select parent',
   SelectInEditor: 'Select code',
+  ClearSelection: 'Clear selection',
   MsgNoParentSelection: 'Already at the outermost component',
   LiveFilePath: 'File path',
   LiveFileName: 'File name',
