@@ -18,6 +18,8 @@ import '@kne/file-system-view/dist/index.css';
 import { debounce, throttle } from 'lodash';
 import { useIntl } from '@kne/react-intl';
 import FormInfo, { useFormModal } from './formInfo';
+import { useLiveConfirm } from './modal';
+import withLocale from './withLocale';
 import { useIsMobile } from '@kne/responsive-utils';
 import useRefCallback from '@kne/use-ref-callback';
 import CodeEditor from '@kne/react-code-editor';
@@ -103,7 +105,8 @@ const languageOf = path => {
 
 const LivePackageWorkspace = ({ pkg, packageInfo, libs, onChange, mod = 'mix', onModChange, enableSourceLocate = true, readOnly = false, renderModal }) => {
   const { formatMessage } = useIntl();
-  const { modal: appModal, message } = App.useApp();
+  const { message } = App.useApp();
+  const appModal = useLiveConfirm(renderModal);
   const { openInfo, openStyleImports, modal } = useManifestForm({ FormInfo, useFormModal, pkg, packageInfo, onChange, renderModal });
   const isMobile = useIsMobile();
   const files = pkg?.files || {};
@@ -875,8 +878,9 @@ const LivePackageWorkspace = ({ pkg, packageInfo, libs, onChange, mod = 'mix', o
       </Splitter.Panel>
       </Splitter>
       {modal}
+      {appModal.holder}
     </>
   );
 };
 
-export default LivePackageWorkspace;
+export default withLocale(LivePackageWorkspace);

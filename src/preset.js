@@ -8,6 +8,8 @@ export const globalParams = {
   libs: { lodash, dayjs },
   remotes: {},
   loadModule: null,
+  // 改由 loadModule 加载的内置模块 token，如 ['components-core:FormInfo', 'components-core:Global@PureGlobal']
+  externalModules: [],
   // 沙箱模式：禁止包清单注入外部脚本与远程模块
   sandboxMode: false,
   sandbox: {
@@ -37,10 +39,12 @@ export const getLibs = () => globalParams.libs;
 
 export const getPreset = () => globalParams;
 
-/** 解析模块：内置模块直接返回本地 npm 实现，其余通过 preset({ loadModule }) 注入的加载器获取 */
+/** 解析模块：内置模块直接返回本地 npm 实现（列入 externalModules 的除外），其余通过 preset({ loadModule }) 注入的加载器获取 */
 export const resolveModule = async (token, options = {}) => {
   if (Object.prototype.hasOwnProperty.call(builtinModules, token)) {
-    return builtinModules[token];
+    if (globalParams.sandboxMode || !globalParams.externalModules.includes(token)) {
+      return builtinModules[token];
+    }
   }
   if (globalParams.sandboxMode) {
     throw new Error(`沙箱模式禁止加载外部模块: ${token}`);
@@ -71,6 +75,9 @@ const preset = newOptions => {
   }
   if (typeof newOptions.loadModule === 'function') {
     globalParams.loadModule = newOptions.loadModule;
+  }
+  if (Array.isArray(newOptions.externalModules)) {
+    globalParams.externalModules = newOptions.externalModules.slice();
   }
   if (typeof newOptions.sandboxMode === 'boolean') {
     globalParams.sandboxMode = newOptions.sandboxMode;

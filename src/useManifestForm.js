@@ -29,7 +29,7 @@ const useManifestForm = ({ FormInfo, useFormModal, pkg, packageInfo, onChange, r
   const openInfo = useRefCallback(() => {
     const locked = key => packageInfo?.[key] != null;
     formModal({
-      renderModal,
+      ...(renderModal ? { renderModal } : {}),
       title: t('LiveManifestInfo'),
       formProps: {
         data: toInfoValues(pkg.manifest),
@@ -73,17 +73,12 @@ const useManifestForm = ({ FormInfo, useFormModal, pkg, packageInfo, onChange, r
       return;
     }
     formModal({
-      renderModal,
+      ...(renderModal ? { renderModal } : {}),
       title: t('LiveStyleOwnersTitle', { name: path }),
       formProps: {
         onSubmit: values => commit(addStyleImports(pkgRef.current, path, values.paths || []))
       },
-      children: (
-        <FormInfo
-          column={1}
-          list={[<Select key="paths" name="paths" label={t('LiveStyleImports')} rule="REQ" mode="multiple" allowClear options={options} />]}
-        />
-      )
+      children: <FormInfo column={1} list={[<Select key="paths" name="paths" label={t('LiveStyleImports')} rule="REQ" mode="multiple" allowClear options={options} />]} />
     });
   });
 
