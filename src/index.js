@@ -18,6 +18,7 @@ export { decodeLiveComponentConfig } from './decodeConfig';
 export { default as preset, getPreset, getLibs, resolveModule, globalParams } from './preset';
 export { default as PureGlobal } from './PureGlobal';
 export { default as FormInfo, useFormModal } from './formInfo';
+export { LiveModal, useLiveConfirm } from './modal';
 export { default as JSONEditor } from './jsonEditor';
 export { createRowId, getEmptyDefaultValue } from './paramRows';
 export { PropsEditor, ScopeEditor, validatePropsRows, validateScopeRows } from './ParamsEditor';
