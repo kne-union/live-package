@@ -1,11 +1,9 @@
+/** RFC 1.0.0 §3.3：相对包根、/ 分隔、无绝对路径、无空段/./.. 段、无反斜杠 */
 export const normalizePackagePath = value => {
-  const path = String(value || '')
-    .replace(/\\/g, '/')
-    .replace(/^\.\//, '');
-  if (!path || path.startsWith('/') || path.includes('..') || path.includes('\\')) {
+  if (typeof value !== 'string' || !value || value.startsWith('/') || value.includes('\\')) {
     return null;
   }
-  return path;
+  return value.split('/').some(segment => segment === '' || segment === '.' || segment === '..') ? null : value;
 };
 
 export const dirname = path => {

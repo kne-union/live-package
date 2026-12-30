@@ -35,7 +35,13 @@ const mergeRemotes = packageRemotes => {
 const loadRemoteModule = async (token, remotes) => {
   const cacheKey = `${token}::${JSON.stringify(remotes[token.split(':')[0]] || {})}`;
   if (!remoteModuleCache.has(cacheKey)) {
-    remoteModuleCache.set(cacheKey, resolveModule(token, { remotes }));
+    const promise = Promise.resolve()
+      .then(() => resolveModule(token, { remotes }))
+      .catch(error => {
+        remoteModuleCache.delete(cacheKey);
+        throw error;
+      });
+    remoteModuleCache.set(cacheKey, promise);
   }
   return remoteModuleCache.get(cacheKey);
 };
@@ -48,21 +54,25 @@ const loadLibFromUrl = lib => {
     return Promise.reject(new Error(`沙箱模式禁止加载外部脚本: ${lib.name}`));
   }
   if (!libScriptCache.has(lib.url)) {
-    libScriptCache.set(
-      lib.url,
-      new Promise((resolve, reject) => {
-        if (typeof document === 'undefined') {
-          reject(new Error(`无法加载 lib: ${lib.name}`));
-          return;
-        }
-        const script = document.createElement('script');
-        script.src = lib.url;
-        script.async = true;
-        script.onload = () => resolve(window[lib.global || lib.name]);
-        script.onerror = () => reject(new Error(`lib 脚本加载失败: ${lib.name}`));
-        document.head.appendChild(script);
-      })
-    );
+    const promise = new Promise((resolve, reject) => {
+      if (typeof document === 'undefined') {
+        reject(new Error(`无法加载 lib: ${lib.name}`));
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = lib.url;
+      script.async = true;
+      script.onload = () => resolve(window[lib.global || lib.name]);
+      script.onerror = () => {
+        script.remove();
+        reject(new Error(`lib 脚本加载失败: ${lib.name}`));
+      };
+      document.head.appendChild(script);
+    }).catch(error => {
+      libScriptCache.delete(lib.url);
+      throw error;
+    });
+    libScriptCache.set(lib.url, promise);
   }
   return libScriptCache.get(lib.url);
 };

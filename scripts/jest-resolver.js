@@ -27,8 +27,15 @@ module.exports = (request, options) => {
       throw error;
     }
     const resolved =
-      tryFiles([path.join(pkgRoot, 'lib', `${subPath}.js`), path.join(pkgRoot, 'lib', subPath, 'index.js'), path.join(pkgRoot, 'es', `${subPath}.js`), path.join(pkgRoot, 'es', subPath, 'index.js'), path.join(pkgRoot, `${subPath}.js`)]) ||
-      options.defaultResolver(request, options);
+      tryFiles([
+        path.join(pkgRoot, 'dist', `${subPath}.js`),
+        path.join(pkgRoot, 'dist', subPath, 'index.js'),
+        path.join(pkgRoot, 'lib', `${subPath}.js`),
+        path.join(pkgRoot, 'lib', subPath, 'index.js'),
+        path.join(pkgRoot, 'es', `${subPath}.js`),
+        path.join(pkgRoot, 'es', subPath, 'index.js'),
+        path.join(pkgRoot, `${subPath}.js`)
+      ]) || options.defaultResolver(request, options);
     return resolved;
   }
 };

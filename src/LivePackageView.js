@@ -37,24 +37,37 @@ const LivePackageViewContent = ({ propBag }) => {
   const removeStylesRef = useRef(null);
   const mountedRef = useRef(true);
   const markerRef = useRef(null);
+  const runIdRef = useRef(0);
+  const fatalErrorRef = useRef(null);
   if (!markerRef.current) {
     markerRef.current = createPreviewMarker('live-package');
   }
   const marker = markerRef.current;
   const hostLibs = useMemo(() => Object.assign({}, getLibs(), libs), [libs]);
   const propsKey = JSON.stringify(runtimeProps || {});
-  const libsKey = JSON.stringify(Object.keys(hostLibs).sort());
+  // 以值签名而非键名签名，避免 libs 值更新但键未变时预览不刷新
+  const libsKey = useMemo(() => {
+    try {
+      return JSON.stringify(hostLibs, (_, value) => (typeof value === 'function' ? `fn:${value.name || 'anonymous'}` : value));
+    } catch {
+      return JSON.stringify(Object.keys(hostLibs).sort());
+    }
+  }, [hostLibs]);
 
   const handleRuntimeError = useCallback(error => {
     if (!mountedRef.current) {
       return;
     }
+    const liveError = markLiveError(normalizeError(error), { stage: 'runtime' });
+    fatalErrorRef.current = { runId: runIdRef.current, error: liveError };
+    removeStylesRef.current?.();
+    removeStylesRef.current = null;
     setState(prevState => ({
       ...prevState,
       loading: false,
       node: null,
       rootId: '',
-      error: markLiveError(normalizeError(error), { stage: 'runtime' })
+      error: liveError
     }));
   }, []);
 
@@ -69,6 +82,8 @@ const LivePackageViewContent = ({ propBag }) => {
 
   useEffect(() => {
     let cancelled = false;
+    const runId = ++runIdRef.current;
+    fatalErrorRef.current = null;
 
     // 重新加载期间保留上一次结果，避免编辑时预览反复闪烁
     const run = async () => {
@@ -83,19 +98,21 @@ const LivePackageViewContent = ({ propBag }) => {
           marker,
           onError: handleRuntimeError
         });
-        if (cancelled) {
+        if (cancelled || fatalErrorRef.current?.runId === runId) {
           return;
         }
         const rootId = `${prepared.manifest.name}@${prepared.manifest.version}`;
         const node = prepared.layer.renderRoot(runtimeProps || {});
-        if (cancelled) {
+        if (cancelled || fatalErrorRef.current?.runId === runId) {
           return;
         }
         removeStylesRef.current?.();
         removeStylesRef.current = injectLiveStyles(rootId, prepared.layer.cssText);
         setState({ loading: false, error: null, node, rootId });
       } catch (error) {
-        if (!cancelled) {
+        if (!cancelled && fatalErrorRef.current?.runId !== runId) {
+          removeStylesRef.current?.();
+          removeStylesRef.current = null;
           setState({
             loading: false,
             error: markLiveError(error, { stage: 'load' }),

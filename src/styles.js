@@ -65,13 +65,17 @@ export const compileComponentStyles = async (definition, files) => {
               const fromFile = context?.containingUrl?.pathname?.replace(/^\//, '') || stylePath;
               const resolved = resolveStyleImport(fromFile, url, files);
               if (!resolved || !allow.has(resolved)) {
-                return null;
+                // 不能返回 null：Sass 会回退到默认文件系统 importer，从而读取宿主任意文件
+                throw new Error(`样式引用超出本层白名单: ${fromFile} -> ${url}`);
               }
               return new URL(`file:///${resolved}`);
             },
             load(canonicalUrl) {
               const path = canonicalUrl.pathname.replace(/^\//, '');
-              const contents = files[path] || '';
+              if (!allow.has(path) || !Object.prototype.hasOwnProperty.call(files, path)) {
+                throw new Error(`样式文件不在本层白名单内: ${path}`);
+              }
+              const contents = files[path];
               if (isDataUrl(contents)) {
                 throw new Error(`样式文件不是文本: ${path}`);
               }

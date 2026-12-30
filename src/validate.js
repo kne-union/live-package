@@ -1,3 +1,8 @@
+/**
+ * Live 包规范 1.0.0 校验器（前端运行时）。
+ * 与 @kne/fastify-live-components-site/libs/ai/validate-package.js 保持同一套规则；
+ * 修改任一处须同步另一处，并以 live-package-rfc/SPEC.zh-CN.md 为准。
+ */
 import { COMPONENT_NAME_REG, IDENT_REG, LIVE_BUILTINS, LIVE_MAX_DEPTH, LIVE_SPEC_VERSION, NAME_REG, REMOTE_TOKEN_REG } from './constants';
 import { normalizeManifest, normalizeComponentDefinition } from './defaults';
 import { normalizePackagePath } from './path';
