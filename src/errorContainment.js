@@ -360,6 +360,29 @@ const getRegistry = () => {
   return root[REGISTRY_KEY];
 };
 
+const MAX_REGISTRY_ENTRIES = 200;
+
+/** 控制占位数量：优先回收已卸载实例的 null 占位，其次淘汰最早注册的 marker */
+const pruneRegistry = (registry) => {
+  if (registry.size <= MAX_REGISTRY_ENTRIES) {
+    return;
+  }
+  for (const [key, handler] of registry) {
+    if (handler === null) {
+      registry.delete(key);
+      if (registry.size <= MAX_REGISTRY_ENTRIES) {
+        return;
+      }
+    }
+  }
+  for (const key of registry.keys()) {
+    registry.delete(key);
+    if (registry.size <= MAX_REGISTRY_ENTRIES) {
+      return;
+    }
+  }
+};
+
 const getStackText = (value) => {
   const stack = safeGet(value, 'stack');
   return typeof stack === 'string' ? stack : '';
@@ -472,10 +495,12 @@ export const registerPreviewErrorHandler = (marker, onError) => {
   ensurePreviewErrorTrap();
   const stored = typeof onError === 'function' ? onError : null;
   registry.set(marker, stored);
+  pruneRegistry(registry);
   return () => {
     if (registry.get(marker) === stored) {
       // 保留占位：组件卸载后迟到的异步错误仍需被吞掉，避免漏到宿主页面
       registry.set(marker, null);
+      pruneRegistry(registry);
     }
   };
 };

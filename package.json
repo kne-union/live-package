@@ -1,6 +1,6 @@
 {
   "name": "@kne/live-package",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Live 组件包格式解析、校验、打包与运行时渲染核心库",
   "syntax": {
     "esmodules": true
@@ -66,6 +66,21 @@
     "extends": [
       "react-app",
       "react-app/jest"
+    ]
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^@kne/runtime-compiler/(scss|jsx)$": "<rootDir>/node_modules/@kne/runtime-compiler/dist/$1.js",
+      "^@rc-component/([^/]+)/locale/(.+)$": "<rootDir>/node_modules/@rc-component/$1/lib/locale/$2.js",
+      "^@rc-component/([^/]+)/lib/(.+)$": "<rootDir>/node_modules/@rc-component/$1/lib/$2.js",
+      "^@rc-component/([^/]+)/(.+)$": "<rootDir>/node_modules/@rc-component/$1/lib/$2.js"
+    },
+    "transform": {
+      "^.+\\.(js|jsx|mjs|cjs|ts|tsx)$": "<rootDir>/scripts/jest-transform.js"
+    },
+    "transformIgnorePatterns": [
+      "[/\\\\]node_modules[/\\\\](?!antd[/\\\\]es|@kne[/\\\\]react-form-antd|@swc[/\\\\]wasm-web)[/\\\\].+\\.(js|jsx|mjs|cjs|ts|tsx)$",
+      "^.+\\.module\\.(css|sass|scss)$"
     ]
   },
   "browserslist": {

@@ -23,6 +23,7 @@ export { default as JSONEditor } from './jsonEditor';
 export { createRowId, getEmptyDefaultValue } from './paramRows';
 export { PropsEditor, ScopeEditor, validatePropsRows, validateScopeRows } from './ParamsEditor';
 export { default as ReferencePanel } from './ReferencePanel';
+export * from './previewLocate';
 export {
   ErrorBoundary,
   MinimalError,
